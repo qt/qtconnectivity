@@ -173,7 +173,7 @@ Q_DECLARE_LOGGING_CATEGORY(QT_BT_WINDOWS_SERVICE_THREAD)
 
 static constexpr qint64 kMaxConnectTimeout = 20000; // 20 sec
 
-static QByteArray byteArrayFromBuffer(IBuffer buffer, bool isWCharString = false)
+static QByteArray byteArrayFromBuffer(IBuffer buffer)
 {
     if (!buffer) {
         qErrnoWarning("nullptr passed to byteArrayFromBuffer");
@@ -182,23 +182,17 @@ static QByteArray byteArrayFromBuffer(IBuffer buffer, bool isWCharString = false
     qsizetype size = SAFE(buffer.Length());
     if (!size)
         return QByteArray();
-    if (isWCharString) {
-        QString valueString = QString::fromUtf16(
-            reinterpret_cast<char16_t *>(buffer.data())).left(size / 2);
-        return valueString.toUtf8();
-    }
     return QByteArray(reinterpret_cast<char *>(buffer.data()), size);
 }
 
-static QByteArray byteArrayFromGattResult(GattReadResult gattResult,
-                                          bool isWCharString = false)
+static QByteArray byteArrayFromGattResult(GattReadResult gattResult)
 {
     auto buffer = SAFE(gattResult.Value());
     if (!buffer) {
         qCWarning(QT_BT_WINDOWS) << "Could not obtain buffer from GattReadResult";
         return QByteArray();
     }
-    return byteArrayFromBuffer(buffer, isWCharString);
+    return byteArrayFromBuffer(buffer);
 }
 
 class QWinRTLowEnergyServiceHandler : public QObject
@@ -1667,10 +1661,7 @@ void QLowEnergyControllerPrivateWinRT::readDescriptorHelper(
         }
         QLowEnergyServicePrivate::DescData descData;
         descData.uuid = descUuid;
-        if (descData.uuid == QBluetoothUuid::DescriptorType::CharacteristicUserDescription)
-            descData.value = byteArrayFromGattResult(descriptorValue, true);
-        else
-            descData.value = byteArrayFromGattResult(descriptorValue);
+        descData.value = byteArrayFromGattResult(descriptorValue);
         service->characteristicList[charHandle].descriptorList[descHandle] = descData;
         emit service->descriptorRead(QLowEnergyDescriptor(service, charHandle, descHandle),
                                      descData.value);

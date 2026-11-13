@@ -104,6 +104,8 @@ private slots:
     void testRepeatedCharacteristicsWrite_data();
     void testRepeatedCharacteristicsWrite();
     void testDisconnectDuringWriteReportsErrors();
+    void testReadCharacteristicUserDescription_data();
+    void testReadCharacteristicUserDescription();
 
 public:
     void checkconnectionCounter(std::unique_ptr<QLowEnergyController> &control);
@@ -998,6 +1000,65 @@ void tst_qlowenergycontroller_device::testDisconnectDuringWriteReportsErrors()
                  QLowEnergyService::CharacteristicWriteError);
     }
     QCOMPARE(service->error(), QLowEnergyService::CharacteristicWriteError);
+}
+
+void tst_qlowenergycontroller_device::testReadCharacteristicUserDescription_data()
+{
+    QTest::addColumn<QLowEnergyService::DiscoveryMode>("discoveryMode");
+
+    QTest::addRow("full_discovery") << QLowEnergyService::FullDiscovery;
+    QTest::addRow("skip_value_discovery") << QLowEnergyService::SkipValueDiscovery;
+}
+
+void tst_qlowenergycontroller_device::testReadCharacteristicUserDescription()
+{
+    // There are two different descriptor read code paths, depending on
+    // discovery mode. Test both.
+    QFETCH(const QLowEnergyService::DiscoveryMode, discoveryMode);
+
+    // Discover services
+    QVERIFY(mController->services().isEmpty());
+    mController->discoverServices();
+    QTRY_COMPARE(mController->state(), QLowEnergyController::DiscoveredState);
+
+    checkconnectionCounter(mController);
+
+    // Get service object.
+    QSharedPointer<QLowEnergyService> service(mController->createServiceObject(
+            QBluetoothUuid(largeAttributeServiceUuid)));
+    QVERIFY(service != nullptr);
+    service->discoverDetails(discoveryMode);
+    QTRY_COMPARE(service->state(), QLowEnergyService::ServiceState::RemoteServiceDiscovered);
+
+    QLowEnergyCharacteristic largeAttributeChar =
+            service->characteristic(QBluetoothUuid(largeAttributeCharUuid));
+    QLowEnergyDescriptor cudDesc =
+            largeAttributeChar.descriptor(QBluetoothUuid::DescriptorType::CharacteristicUserDescription);
+
+    // Some backends (at least Darwin) add a trailing '\0'. Skip it.
+    auto skipTrailingNull = [](QByteArray &&val) {
+        while (val.endsWith('\0'))
+            val.removeLast();
+        return val;
+    };
+
+    // The expected value is written in bluetoothtestdevice
+    const QByteArray expectedValue = "Hello from bluetoothtestdevice";
+    if (discoveryMode == QLowEnergyService::FullDiscovery) {
+        // The value is already read - simply get it.
+        const QByteArray value = skipTrailingNull(cudDesc.value());
+        QCOMPARE(value, expectedValue);
+    } else {
+        // Actually read the value
+        QSignalSpy readSpy(service.get(), &QLowEnergyService::descriptorRead);
+        service->readDescriptor(cudDesc);
+        QTRY_COMPARE(readSpy.size(), 1);
+        const QByteArray signalValue =
+                skipTrailingNull(readSpy.at(0).at(1).toByteArray());
+        QCOMPARE(signalValue, expectedValue);
+        const QByteArray value = skipTrailingNull(cudDesc.value());
+        QCOMPARE(value, expectedValue);
+    }
 }
 
 QTEST_MAIN(tst_qlowenergycontroller_device)

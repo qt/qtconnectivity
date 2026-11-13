@@ -172,6 +172,13 @@ int main(int argc, char *argv[])
 
         charData.addDescriptor(descData);
 
+        // add a CharacteristicUserDescription descriptor
+        QLowEnergyDescriptorData cudDesc(
+                QBluetoothUuid::DescriptorType::CharacteristicUserDescription,
+                "Hello from bluetoothtestdevice");
+        cudDesc.setReadPermissions(true);
+        charData.addDescriptor(cudDesc);
+
         serviceData.addCharacteristic(charData);
         serviceDefinitions << serviceData;
     }
