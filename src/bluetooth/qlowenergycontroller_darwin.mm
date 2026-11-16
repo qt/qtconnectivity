@@ -653,6 +653,18 @@ void QLowEnergyControllerPrivateDarwin::_q_CBManagerError(QLowEnergyController::
     // and also other errors in general.
     setError(errorCode);
 
+    if (errorCode == QLowEnergyController::InvalidBluetoothAdapterError
+            && role == QLowEnergyController::CentralRole
+            && (state == QLowEnergyController::ConnectedState
+                || state == QLowEnergyController::DiscoveringState
+                || state == QLowEnergyController::DiscoveredState
+                || state == QLowEnergyController::ClosingState)) {
+        // Bluetooth was switched off. Core Bluetooth does not report
+        // a disconnect in this case, but the connection is gone and
+        // the services are not valid anymore.
+        return _q_disconnected();
+    }
+
     if (state == QLowEnergyController::ConnectingState
             || state == QLowEnergyController::AdvertisingState) {
         setState(QLowEnergyController::UnconnectedState);
