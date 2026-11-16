@@ -100,6 +100,7 @@ QT_USE_NAMESPACE
 - (bool)cacheWriteValue:(const QByteArray &)value for:(NSObject *)obj;
 - (void)handleReadWriteError:(NSError *)error;
 - (void)reset;
+- (void)releasePeripheral;
 
 @end
 
@@ -1213,6 +1214,13 @@ using DiscoveryMode = QLowEnergyService::DiscoveryMode;
     // TODO: also serviceToVisit/VisitNext and visitedServices ?
 }
 
+- (void)releasePeripheral
+{
+    [peripheral setDelegate:nil];
+    [peripheral release];
+    peripheral = nil;
+}
+
 - (void)handleReadWriteError:(NSError *)error
 {
     Q_ASSERT(notifier);
@@ -1268,9 +1276,19 @@ using DiscoveryMode = QLowEnergyService::DiscoveryMode;
             if (notifier)
                 emit notifier->LEnotSupported();
         } else {
+#if !defined(Q_OS_MACOS)
+            // The adapter was switched off. On iOS, Core Bluetooth drops the
+            // connection without calling -centralManager:didDisconnectPeripheral:error:,
+            // and the services, characteristics and descriptors cached in our
+            // maps are no longer valid (we do not retain them). Forget them,
+            // and the peripheral too: it has to be retrieved again once the
+            // state is back to PoweredOn and a new connection is requested.
+            [self reset];
+            [self releasePeripheral];
+            disconnectPending = false;
+#endif // !Q_OS_MACOS
             managerState = CentralManagerIdle;
-            // TODO: we need a better error +
-            // what will happen if later the state changes to PoweredOn???
+            // The controller reports this as a disconnect, if it was connected.
             if (notifier)
                 emit notifier->CBManagerError(QLowEnergyController::InvalidBluetoothAdapterError);
         }
@@ -1332,7 +1350,13 @@ using DiscoveryMode = QLowEnergyService::DiscoveryMode;
         error:(NSError *)error
 {
     Q_UNUSED(central);
-    Q_UNUSED(aPeripheral);
+
+    if (!peripheral || aPeripheral != peripheral) {
+        // Either the adapter was switched off and this was handled
+        // already in -centralManagerDidUpdateState:, or it's not our
+        // peripheral.
+        return;
+    }
 
     // Clear internal caches/data.
     [self reset];
