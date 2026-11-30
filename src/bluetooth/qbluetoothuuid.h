@@ -354,6 +354,10 @@ public:
     // end of bluetooth-specific constructors; rest is essentially `using QUuid::QUuid;`
 
     using QUuid::QUuid;
+#ifdef Q_QDOC
+    explicit QBluetoothUuid(QUuid::Id128Bytes uuid,
+                            QSysInfo::Endian order = QSysInfo::BigEndian) noexcept;
+#endif
 #if QT_BLUETOOTH_REMOVED_SINCE(6, 6)
     explicit QBluetoothUuid(quint128 uuid);
 #endif
