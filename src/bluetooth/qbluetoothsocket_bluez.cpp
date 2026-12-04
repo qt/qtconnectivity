@@ -9,7 +9,6 @@
 #include <QtBluetooth/QBluetoothLocalDevice>
 #include "bluez/bluez_data_p.h"
 
-#include <qplatformdefs.h>
 #include <QtCore/private/qcore_unix_p.h>
 
 #include <QtCore/QLoggingCategory>
