@@ -25,12 +25,12 @@ qhp.QtNfc.subprojects.manual.type = manual
 
 qhp.QtNfc.subprojects.examples.title = Examples
 qhp.QtNfc.subprojects.examples.indexTitle = Qt NFC Examples
-qhp.QtNfc.subprojects.examples.selectors = fake:example
+qhp.QtNfc.subprojects.examples.selectors = example
 qhp.QtNfc.subprojects.examples.sortPages = true
 
 qhp.QtNfc.subprojects.classes.title = C++ Classes
 qhp.QtNfc.subprojects.classes.indexTitle = Qt NFC C++ Classes
-qhp.QtNfc.subprojects.classes.selectors = class fake:headerfile
+qhp.QtNfc.subprojects.classes.selectors = class namespace headerfile
 qhp.QtNfc.subprojects.classes.sortPages = true
 
 tagfile                 = ../../../doc/qtnfc/qtnfc.tags
