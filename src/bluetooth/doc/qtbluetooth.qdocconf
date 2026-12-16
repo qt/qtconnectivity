@@ -26,12 +26,12 @@ qhp.QtBluetooth.subprojects.manual.type = manual
 
 qhp.QtBluetooth.subprojects.examples.title = Qt Bluetooth Examples
 qhp.QtBluetooth.subprojects.examples.indexTitle = Qt Bluetooth Examples
-qhp.QtBluetooth.subprojects.examples.selectors = fake:example
+qhp.QtBluetooth.subprojects.examples.selectors = example
 qhp.QtBluetooth.subprojects.examples.sortPages = true
 
 qhp.QtBluetooth.subprojects.classes.title = C++ Classes
 qhp.QtBluetooth.subprojects.classes.indexTitle = Qt Bluetooth C++ Classes
-qhp.QtBluetooth.subprojects.classes.selectors = class fake:headerfile
+qhp.QtBluetooth.subprojects.classes.selectors = class namespace headerfile
 qhp.QtBluetooth.subprojects.classes.sortPages = true
 
 tagfile                 = ../../../doc/qtbluetooth/qtbluetooth.tags
