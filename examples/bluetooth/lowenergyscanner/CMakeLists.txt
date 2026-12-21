@@ -23,7 +23,7 @@ set_target_properties(lowenergyscanner PROPERTIES
     MACOSX_BUNDLE TRUE
 )
 
-target_link_libraries(lowenergyscanner PUBLIC
+target_link_libraries(lowenergyscanner PRIVATE
     Qt6::Bluetooth
     Qt6::Core
     Qt6::Gui
